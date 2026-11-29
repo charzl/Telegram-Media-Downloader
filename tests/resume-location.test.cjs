@@ -1,6 +1,6 @@
 const { test, before, after, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
-const { launch, openPage } = require('./helpers.cjs');
+const { launch, openPage, waitForPage } = require('./helpers.cjs');
 let browser;
 let context;
 before(async () => { browser = await launch(); });
@@ -131,7 +131,7 @@ test('Retry keeps the original destination while waiting in the queue', async ()
   await page.locator('[data-action="retry"]:visible').click();
   await page.waitForFunction(() => [...document.querySelectorAll('.tel-task')].some(card =>
     card.querySelector('.filename').textContent === 'original.mp4' && card.dataset.state === 'queued'));
-  const savedDestination = await page.waitForFunction(() => new Promise(resolve => {
+  const savedDestination = await waitForPage(page, () => new Promise(resolve => {
     const request = indexedDB.open('tel-media-downloader-resume', 1);
     request.onsuccess = () => {
       const db = request.result;
@@ -144,5 +144,5 @@ test('Retry keeps the original destination while waiting in the queue', async ()
       };
     };
   }));
-  assert.deepEqual(await savedDestination.jsonValue(), { name: 'original.mp4', offset: 3 });
+  assert.deepEqual(savedDestination, { name: 'original.mp4', offset: 3 });
 });
