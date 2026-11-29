@@ -4,7 +4,7 @@
 // @name:zh-CN   Telegram 受限图片视频下载器
 // @name:zh-TW   Telegram 受限圖片影片下載器
 // @name:ru      Telegram: загрузчик медиафайлов
-// @version      2.1.7
+// @version      2.1.8
 // @namespace    https://github.com/Neet-Nestor/Telegram-Media-Downloader
 // @updateURL    https://raw.githubusercontent.com/charzl/Telegram-Media-Downloader/main/src/tel_download.js
 // @downloadURL  https://raw.githubusercontent.com/charzl/Telegram-Media-Downloader/main/src/tel_download.js
@@ -30,6 +30,7 @@
   };
   const UI_MESSAGES = {
     en: {
+      restarting: "Resume failed; trying from the beginning",
       queuePosition: "Queue position: {position}", queueBlocked: "Slots occupied by: {jobs}",
       history: "Download history", historySearch: "Filename or media address", exportHistory: "Export records", exportDetails: "Export details",
       historyEmpty: "No matching download records.",
@@ -42,8 +43,8 @@
       retryExhausted: "Automatic retries failed. Resume manually when ready.", retryLater: "The server requested a longer wait. Please resume later.",
       errorNetwork: "Network request failed: {message}",
       errorMemorySave: "This browser cannot save large files with low memory use. Choose a save location or use a browser with direct file saving.",
-      changeLocation: "Change save location", errorFilePermission: "Allow access to the original file to resume, or choose another save location.",
-      errorDestination: "Cannot reopen the original file: {message}. Choose another save location to continue.",
+      errorFilePermission: "Allow access to the original file, then retry.",
+      errorDestination: "Cannot reopen the original file: {message}. Retry when it is available.",
       paused: "Ready to resume", resume: "Resume", resumeHint: "Saved parts survive browser restarts. If the link expired, open the original media and click Download again.",
       errorStorage: "Cannot save resume data: {message}", errorCache: "Saved download data is missing or damaged. Remove this task and start again.",
       errorBusy: "This download is active in another tab. Try again when it stops.", errorSourceChanged: "The media changed. Remove this task and start again to avoid a corrupt file.",
@@ -66,6 +67,7 @@
       errorUnexpected: "Download failed: {message}",
     },
     "zh-CN": {
+      restarting: "续传失败，尝试从头下载",
       queuePosition: "排队位置：{position}", queueBlocked: "当前占用下载名额：{jobs}",
       history: "下载记录", historySearch: "文件名或媒体地址", exportHistory: "导出记录", exportDetails: "导出下载信息",
       historyEmpty: "没有匹配的下载记录。",
@@ -78,8 +80,8 @@
       retryExhausted: "自动重试后仍未成功，请稍后手动继续。", retryLater: "服务器要求等待较长时间，请稍后手动继续。",
       errorNetwork: "网络请求失败：{message}",
       errorMemorySave: "当前浏览器无法以低内存方式保存大文件。请选择保存位置，或使用支持直接保存文件的浏览器。",
-      changeLocation: "更换保存位置", errorFilePermission: "请允许访问原文件以继续下载，或选择其他保存位置。",
-      errorDestination: "无法重新打开原文件：{message}。请选择其他保存位置以继续下载。",
+      errorFilePermission: "请允许访问原文件，然后重试。",
+      errorDestination: "无法重新打开原文件：{message}。请在文件可用后重试。",
       paused: "可继续下载", resume: "继续下载", resumeHint: "已保存的分段可在浏览器重启后继续。链接过期时，请打开原媒体并再次点击下载。",
       errorStorage: "无法保存续传数据：{message}", errorCache: "已保存的下载数据缺失或损坏，请移除此任务后重新下载。",
       errorBusy: "另一个标签页正在处理此下载，请稍后重试。", errorSourceChanged: "媒体内容已改变，请移除此任务后重新下载，避免文件损坏。",
@@ -102,6 +104,7 @@
       errorUnexpected: "下载失败：{message}",
     },
     "zh-TW": {
+      restarting: "續傳失敗，嘗試從頭下載",
       queuePosition: "排隊位置：{position}", queueBlocked: "目前佔用下載名額：{jobs}",
       history: "下載記錄", historySearch: "檔名或媒體位址", exportHistory: "匯出記錄", exportDetails: "匯出下載資訊",
       historyEmpty: "沒有符合的下載記錄。",
@@ -114,8 +117,8 @@
       retryExhausted: "自動重試後仍未成功，請稍後手動繼續。", retryLater: "伺服器要求等待較長時間，請稍後手動繼續。",
       errorNetwork: "網路請求失敗：{message}",
       errorMemorySave: "目前瀏覽器無法以低記憶體方式儲存大檔案。請選擇儲存位置，或使用支援直接儲存檔案的瀏覽器。",
-      changeLocation: "更換儲存位置", errorFilePermission: "請允許存取原檔案以繼續下載，或選擇其他儲存位置。",
-      errorDestination: "無法重新開啟原檔案：{message}。請選擇其他儲存位置以繼續下載。",
+      errorFilePermission: "請允許存取原檔案，然後重試。",
+      errorDestination: "無法重新開啟原檔案：{message}。請在檔案可用後重試。",
       paused: "可繼續下載", resume: "繼續下載", resumeHint: "已儲存的分段可在瀏覽器重新啟動後繼續。連結過期時，請開啟原媒體並再次點擊下載。",
       errorStorage: "無法儲存續傳資料：{message}", errorCache: "已儲存的下載資料遺失或損壞，請移除此工作後重新下載。",
       errorBusy: "另一個分頁正在處理此下載，請稍後重試。", errorSourceChanged: "媒體內容已變更，請移除此工作後重新下載，避免檔案損壞。",
@@ -138,6 +141,7 @@
       errorUnexpected: "下載失敗：{message}",
     },
     ru: {
+      restarting: "Продолжение не удалось; пробуем с начала",
       queuePosition: "Место в очереди: {position}", queueBlocked: "Слоты заняты: {jobs}",
       history: "История загрузок", historySearch: "Имя файла или адрес медиа", exportHistory: "Экспорт записей", exportDetails: "Экспорт сведений",
       historyEmpty: "Подходящие записи не найдены.",
@@ -150,8 +154,8 @@
       retryExhausted: "Автоматические попытки исчерпаны. Продолжите вручную позже.", retryLater: "Сервер просит подождать дольше. Продолжите позже.",
       errorNetwork: "Ошибка сети: {message}",
       errorMemorySave: "Браузер не может сохранять большие файлы с малым расходом памяти. Выберите место сохранения или браузер с прямой записью файлов.",
-      changeLocation: "Изменить место сохранения", errorFilePermission: "Разрешите доступ к исходному файлу или выберите другое место сохранения.",
-      errorDestination: "Не удалось открыть исходный файл: {message}. Выберите другое место сохранения.",
+      errorFilePermission: "Разрешите доступ к исходному файлу и повторите попытку.",
+      errorDestination: "Не удалось открыть исходный файл: {message}. Повторите, когда файл станет доступен.",
       paused: "Можно продолжить", resume: "Продолжить", resumeHint: "Сохранённые части доступны после перезапуска браузера. Если ссылка устарела, откройте исходное медиа и снова нажмите «Скачать».",
       errorStorage: "Не удалось сохранить данные: {message}", errorCache: "Сохранённые данные отсутствуют или повреждены. Удалите задачу и начните заново.",
       errorBusy: "Загрузка выполняется в другой вкладке. Повторите позже.", errorSourceChanged: "Медиа изменилось. Удалите задачу и начните заново, чтобы избежать повреждения файла.",
@@ -174,6 +178,7 @@
       errorUnexpected: "Не удалось скачать: {message}",
     },
     my: {
+      restarting: "ဆက်မရပါ၊ အစမှ ပြန်ဒေါင်းလုဒ်လုပ်ရန် ကြိုးစားနေသည်",
       queuePosition: "တန်းစီနေရာ: {position}", queueBlocked: "လက်ရှိဒေါင်းလုဒ်များ: {jobs}",
       history: "ဒေါင်းလုဒ်မှတ်တမ်း", historySearch: "ဖိုင်အမည် သို့မဟုတ် မီဒီယာလင့်ခ်", exportHistory: "မှတ်တမ်း ထုတ်ယူရန်", exportDetails: "အသေးစိတ် ထုတ်ယူရန်",
       historyEmpty: "ကိုက်ညီသော ဒေါင်းလုဒ်မှတ်တမ်း မရှိပါ။",
@@ -186,8 +191,8 @@
       retryExhausted: "အလိုအလျောက် ထပ်စမ်းခြင်း မအောင်မြင်ပါ။ နောက်မှ ကိုယ်တိုင် ဆက်လုပ်ပါ။", retryLater: "ဆာဗာက ပိုကြာကြာစောင့်ရန် တောင်းဆိုထားသည်။ နောက်မှ ဆက်လုပ်ပါ။",
       errorNetwork: "ကွန်ရက် တောင်းဆိုမှု မအောင်မြင်ပါ: {message}",
       errorMemorySave: "ဤဘရောက်ဇာတွင် ဖိုင်ကြီးများကို မမ်မိုရီနည်းနည်းဖြင့် မသိမ်းနိုင်ပါ။ သိမ်းဆည်းမည့်နေရာ ရွေးပါ သို့မဟုတ် ဖိုင်တိုက်ရိုက်သိမ်းနိုင်သော ဘရောက်ဇာကို သုံးပါ။",
-      changeLocation: "သိမ်းဆည်းမည့်နေရာ ပြောင်းရန်", errorFilePermission: "ဆက်လုပ်ရန် မူရင်းဖိုင်ကို ဝင်ရောက်ခွင့်ပြုပါ သို့မဟုတ် အခြားသိမ်းဆည်းမည့်နေရာကို ရွေးပါ။",
-      errorDestination: "မူရင်းဖိုင်ကို ပြန်မဖွင့်နိုင်ပါ: {message}။ အခြားသိမ်းဆည်းမည့်နေရာကို ရွေးပါ။",
+      errorFilePermission: "မူရင်းဖိုင်ကို ဝင်ရောက်ခွင့်ပြုပြီး ထပ်စမ်းပါ။",
+      errorDestination: "မူရင်းဖိုင်ကို ပြန်မဖွင့်နိုင်ပါ: {message}။ ဖိုင်ရနိုင်သောအခါ ထပ်စမ်းပါ။",
       paused: "ဆက်လက်ဒေါင်းလုဒ်လုပ်နိုင်သည်", resume: "ဆက်လုပ်ရန်", resumeHint: "ဘရောက်ဇာကို ပြန်ဖွင့်ပြီးနောက် သိမ်းထားသောအပိုင်းများမှ ဆက်လုပ်နိုင်သည်။ လင့်ခ်သက်တမ်းကုန်ပါက မူရင်းမီဒီယာကိုဖွင့်ပြီး ဒေါင်းလုဒ်ကို ထပ်နှိပ်ပါ။",
       errorStorage: "ဆက်လုပ်ရန်ဒေတာကို မသိမ်းနိုင်ပါ: {message}", errorCache: "သိမ်းထားသောဒေတာ ပျောက်နေသည် သို့မဟုတ် ပျက်စီးနေသည်။ ဤလုပ်ငန်းကို ဖယ်ရှားပြီး ပြန်စပါ။",
       errorBusy: "ဤဒေါင်းလုဒ်ကို အခြားတဘ်တွင် လုပ်ဆောင်နေသည်။ နောက်မှ ထပ်စမ်းပါ။", errorSourceChanged: "မီဒီယာ ပြောင်းလဲသွားသည်။ ဖိုင်မပျက်စီးစေရန် ဤလုပ်ငန်းကို ဖယ်ရှားပြီး ပြန်စပါ။",
@@ -927,7 +932,7 @@
         <span class="tel-task-state" role="status" aria-live="polite"></span>
         <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div></div><p></p></div>
         <p class="tel-task-details"></p><p class="tel-task-error"></p><p class="tel-task-resume-hint"></p>
-        <div class="tel-task-actions"><button type="button" data-action="details"></button><button type="button" data-action="pause"></button><button type="button" data-action="retry" hidden></button><button type="button" data-action="restart" hidden></button><button type="button" data-action="location" hidden></button></div>`;
+        <div class="tel-task-actions"><button type="button" data-action="details"></button><button type="button" data-action="pause"></button><button type="button" data-action="retry" hidden></button><button type="button" data-action="restart" hidden></button></div>`;
       card.querySelector('[data-action="details"]').onclick = () => exportDownloadRecords([downloadHistoryRecord(task)]);
       card.querySelector('[data-action="dismiss"]').onclick = () => dismissTask(task);
       card.querySelector('[data-action="pause"]').onclick = () => stopTask(task, true);
@@ -935,8 +940,7 @@
         if (task.persisted) { refreshTaskUrl(task); startTask(task); }
         else { dismissTask(task); downloadMedia(task.url, task.kind); }
       };
-      card.querySelector('[data-action="location"]').onclick = () => { refreshTaskUrl(task); startTask(task, true); };
-      card.querySelector('[data-action="restart"]').onclick = () => { refreshTaskUrl(task); startTask(task, false, true); };
+      card.querySelector('[data-action="restart"]').onclick = () => { refreshTaskUrl(task); startTask(task, true); };
       list.prepend(card);
     }
     renderTask(task);
@@ -958,7 +962,7 @@
     const local = ["restoring", "saving"].includes(task.state) && task.localTotal > 0;
     const percent = local ? Math.min(100, Math.floor(task.localReceived * 100 / task.localTotal))
       : task.total ? Math.min(100, Math.floor(task.received * 100 / task.total)) : null;
-    progress.classList.toggle("tel-indeterminate", task.state === "verifying" || (["downloading", "waiting"].includes(task.state) && percent === null));
+    progress.classList.toggle("tel-indeterminate", ["verifying", "restarting"].includes(task.state) || (["downloading", "waiting"].includes(task.state) && percent === null));
     if (percent === null) progress.removeAttribute("aria-valuenow");
     else progress.setAttribute("aria-valuenow", percent);
     const progressLabel = percent !== null && (local || task.state === "waiting")
@@ -1002,12 +1006,8 @@
     const restart = card.querySelector('[data-action="restart"]');
     restart.textContent = t("restart");
     restart.title = t("restartHint");
+    restart.disabled = task.running;
     restart.hidden = !task.finished || !task.persisted || !["paused", "failed"].includes(task.state);
-    const locationButton = card.querySelector('[data-action="location"]');
-    locationButton.textContent = t("changeLocation");
-    const pageWindow = typeof unsafeWindow === "undefined" ? window : unsafeWindow;
-    locationButton.hidden = !task.finished || !task.persisted || task.kind === "image" ||
-      typeof pageWindow.showSaveFilePicker !== "function";
     task.renderedAt = performance.now();
     task.renderedBytes = task.received;
     updateTaskPanel();
@@ -1191,6 +1191,38 @@
         try { await writable.abort(); } catch { /* Already closed or errored. */ }
       }
       task.received = task.offset;
+      // Retry a saved transfer as a continuation first. If its source or cache
+      // cannot support that, try one fresh download without reopening a picker.
+      const sourceFailure = ["errorCache", "errorSourceChanged", "errorRangeUnsupported", "errorRangeMissing",
+        "errorRangeInconsistent", "errorLength", "errorEmpty", "errorTooLarge", "errorIncomplete",
+        "errorTimeout", "errorNetwork", "errorHttp", "errorMime"].includes(error.translationKey);
+      if (task.resumeAttempt && !task.autoRestarted && sourceFailure &&
+          !task.controller.signal.aborted && !(error.retryAfterMs > MAX_AUTO_RETRY_DELAY)) {
+        task.autoRestarted = true;
+        task.lastFailure = { at: Date.now(), url: task.url, request: task.lastRequest,
+          name: error.name, message: error.message, key: error.translationKey, params: error.params };
+        task.state = "restarting";
+        task.error = error;
+        renderTask(task);
+        try {
+          await discardUncommittedChunks(task);
+          refreshTaskUrl(task);
+          // Validate that byte zero is reachable before discarding old parts.
+          // Use an aligned request; sample only one byte so short files work.
+          await retryMediaRequest(task, () => fetchMediaPart(task.url, 0, null, task.kind, {
+            signal: task.controller.signal, end: 4095, sampleSize: 1,
+            onRequest: details => { task.lastRequest = details; },
+            onResponse: details => { task.lastRequest = details; },
+          }));
+          checkCancelled();
+          await restartResumeRecord(task);
+          Object.assign(task, { offset: 0, received: 0, total: null, mime: null, validator: null,
+            error: null, retryExhausted: false, localReceived: 0, localTotal: 0 });
+          await saveDownloadHistory(task);
+          // Keep this call's handle alive until the single fresh attempt ends.
+          return await runTask(task);
+        } catch (restartError) { error = restartError; }
+      }
       if (task.controller.signal.aborted || error.name === "AbortError") {
         try {
           if (task.pauseRequested) await discardUncommittedChunks(task);
@@ -1294,12 +1326,13 @@
       if (url && getDownloadKey(url, task.kind) === task.key) { task.url = url; break; }
     }
   };
-  const startTask = (task, chooseLocation = false, restart = false) => {
+  const startTask = (task, restart = false) => {
     if (task.running) return task.promise;
     if (activeDownloads.has(task.key)) return activeDownloads.get(task.key).promise;
     Object.assign(task, {
       state: "preparing", received: task.offset, controller: new AbortController(), error: null, cancelling: false, pauseRequested: false,
       reusingDestination: false, registration: null,
+      resumeAttempt: Boolean(task.persisted && task.offset && !restart), autoRestarted: false,
       retryAttempt: 0, retryDelay: 0, retryExhausted: false,
       localReceived: 0, localTotal: 0,
       startedAt: performance.now(), renderedAt: 0, finished: false,
@@ -1342,7 +1375,7 @@
         pumpDownloads();
       } catch (error) { finishTask(task, "failed", error); }
     };
-    if (task.persisted && task.fileHandle && !chooseLocation) {
+    if (task.persisted && task.fileHandle) {
       task.reusingDestination = true;
       const originalHandle = task.fileHandle;
       const authorize = async () => {

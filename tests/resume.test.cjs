@@ -72,20 +72,25 @@ test('a new page restores only committed chunks and resumes without duplicating 
   assert.deepEqual(await inspectCache(second), { offsets: [], chunks: [] });
 });
 
-test('a changed media response cannot be appended to cached bytes', async () => {
+test('changed media restarts from zero instead of appending it to cached bytes', async () => {
   context = await browser.newContext();
   const first = await openPage(browser, '', '/k/', { context });
   await interruptedDownload(first);
   await first.close();
   const second = await openPage(browser, '', '/k/', { context });
   await second.evaluate(() => {
-    fetch = async () => { requests.push('probe'); return response('video/mp4', 'bytes 0-2/9', 'XYZ'); };
+    fetch = async (url, options) => {
+      requests.push(options.headers.Range);
+      return requests.length === 1 ? response('video/mp4', 'bytes 0-2/9', 'XYZ')
+        : response('video/mp4', null, 'XYZabcdef', 200);
+    };
     document.querySelector('[data-action="retry"]').click();
   });
-  await second.waitForFunction(() => document.querySelector('.tel-task').dataset.state === 'failed');
-  assert.deepEqual(await second.evaluate(() => ({ requests, saved: saved.length })), { requests: ['probe'], saved: 0 });
-  assert.match(await second.locator('.tel-task-error').textContent(), /media changed/);
-  assert.deepEqual(await inspectCache(second), { offsets: [3], chunks: [{ offset: 0, size: 3 }] });
+  await second.waitForFunction(() => document.querySelector('.tel-task').dataset.state === 'handedOff');
+  assert.deepEqual(await second.evaluate(async () => ({ requests, body: await blobs[0].text(), errors })), {
+    requests: ['bytes=0-2', 'bytes=0-4095', 'bytes=0-4194303'], body: 'XYZabcdef', errors: [],
+  });
+  assert.deepEqual(await inspectCache(second), { offsets: [], chunks: [] });
 });
 
 test('storage failure does not advance the checkpoint and retry rebuilds the complete file', async () => {
@@ -243,7 +248,7 @@ test('cancelling the resume save picker keeps the checkpoint for later', async (
   assert.deepEqual(await second.evaluate(() => ({ requests, errors })), { requests: [], errors: [] });
 });
 
-test('a missing cached chunk stops recovery before any network request or saved file', async () => {
+test('a missing cached chunk restarts from the source without assembling damaged cached data', async () => {
   context = await browser.newContext();
   const first = await openPage(browser, '', '/k/', { context });
   await interruptedDownload(first);
@@ -260,14 +265,19 @@ test('a missing cached chunk stops recovery before any network request or saved 
         tx.onabort = () => reject(tx.error);
       };
     });
+    fetch = async (url, options) => {
+      requests.push(options.headers.Range);
+      return response('video/mp4', null, 'abcdefghi', 200);
+    };
     document.querySelector('[data-action="retry"]').click();
   });
-  await second.waitForFunction(() => document.querySelector('.tel-task').dataset.state === 'failed');
-  assert.match(await second.locator('.tel-task-error').textContent(), /missing or damaged/);
-  assert.deepEqual(await second.evaluate(() => ({ requests, saved: saved.length })), { requests: [], saved: 0 });
+  await second.waitForFunction(() => document.querySelector('.tel-task').dataset.state === 'handedOff');
+  assert.deepEqual(await second.evaluate(async () => ({ requests, body: await blobs[0].text() })), {
+    requests: ['bytes=0-4095', 'bytes=0-4194303'], body: 'abcdefghi',
+  });
 });
 
-test('a changed strong ETag prevents continuation even when the overlap bytes match', async () => {
+test('a changed strong ETag triggers a fresh download even when the overlap bytes match', async () => {
   context = await browser.newContext();
   const first = await openPage(browser, '', '/k/', { context });
   await first.evaluate(async () => {
@@ -284,15 +294,17 @@ test('a changed strong ETag prevents continuation even when the overlap bytes ma
   await second.evaluate(() => {
     fetch = async (url, options) => {
       requests.push(options.headers['If-Range']);
-      const res = response('video/mp4', 'bytes 0-2/6', 'abc');
+      const res = requests.length === 1 ? response('video/mp4', 'bytes 0-2/6', 'abc')
+        : response('video/mp4', null, 'abcdef', 200);
       res.headers.set('ETag', '"changed"');
       return res;
     };
     document.querySelector('[data-action="retry"]').click();
   });
-  await second.waitForFunction(() => document.querySelector('.tel-task').dataset.state === 'failed');
-  assert.match(await second.locator('.tel-task-error').textContent(), /media changed/);
-  assert.deepEqual(await second.evaluate(() => ({ requests, saved: saved.length })), { requests: ['"original"'], saved: 0 });
+  await second.waitForFunction(() => document.querySelector('.tel-task').dataset.state === 'handedOff');
+  assert.deepEqual(await second.evaluate(async () => ({ requests, body: await blobs[0].text() })), {
+    requests: ['"original"', undefined, undefined], body: 'abcdef',
+  });
 });
 
 for (const action of ['dismiss']) {

@@ -200,7 +200,7 @@ test('large files never fall back to unbounded RAM when private disk export is u
     window.showSaveFilePicker = async () => (await getDirectory()).getFileHandle('recovered.mp4', { create: true });
     // Re-render after the test provides the browser's native picker capability.
     document.querySelector('.tel-language-setting select').dispatchEvent(new Event('change'));
-    document.querySelector('[data-action="location"]').click();
+    document.querySelector('[data-action="retry"]').click();
   });
   await page.waitForFunction(() => document.querySelector('.tel-task').dataset.state === 'completed');
   assert.equal(await page.evaluate(async () =>
