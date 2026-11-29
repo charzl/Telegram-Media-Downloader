@@ -4,7 +4,7 @@
 // @name:zh-CN   Telegram 受限图片视频下载器
 // @name:zh-TW   Telegram 受限圖片影片下載器
 // @name:ru      Telegram: загрузчик медиафайлов
-// @version      2.1.8
+// @version      2.1.9
 // @namespace    https://github.com/Neet-Nestor/Telegram-Media-Downloader
 // @updateURL    https://raw.githubusercontent.com/charzl/Telegram-Media-Downloader/main/src/tel_download.js
 // @downloadURL  https://raw.githubusercontent.com/charzl/Telegram-Media-Downloader/main/src/tel_download.js
@@ -30,6 +30,9 @@
   };
   const UI_MESSAGES = {
     en: {
+      loadingSource: "Restoring Telegram media information",
+      errorSourceNotLoaded: "Telegram no longer has this file's media information. Open its original video/message once, then retry. Saved parts are kept.",
+      errorSourceRestore: "Could not restore this file's Telegram media information. Retry when Telegram is connected, or open the original message.",
       restarting: "Resume failed; trying from the beginning",
       queuePosition: "Queue position: {position}", queueBlocked: "Slots occupied by: {jobs}",
       history: "Download history", historySearch: "Filename or media address", exportHistory: "Export records", exportDetails: "Export details",
@@ -67,6 +70,9 @@
       errorUnexpected: "Download failed: {message}",
     },
     "zh-CN": {
+      loadingSource: "恢复 Telegram 媒体信息",
+      errorSourceNotLoaded: "Telegram 已丢失此文件的媒体信息。请打开原视频或原消息一次，然后重试；已下载分段会保留。",
+      errorSourceRestore: "无法恢复此文件的 Telegram 媒体信息。请在 Telegram 连接正常后重试，或打开原消息。",
       restarting: "续传失败，尝试从头下载",
       queuePosition: "排队位置：{position}", queueBlocked: "当前占用下载名额：{jobs}",
       history: "下载记录", historySearch: "文件名或媒体地址", exportHistory: "导出记录", exportDetails: "导出下载信息",
@@ -104,6 +110,9 @@
       errorUnexpected: "下载失败：{message}",
     },
     "zh-TW": {
+      loadingSource: "還原 Telegram 媒體資訊",
+      errorSourceNotLoaded: "Telegram 已遺失此檔案的媒體資訊。請開啟原影片或原訊息一次，然後重試；已下載分段會保留。",
+      errorSourceRestore: "無法還原此檔案的 Telegram 媒體資訊。請在 Telegram 連線正常後重試，或開啟原訊息。",
       restarting: "續傳失敗，嘗試從頭下載",
       queuePosition: "排隊位置：{position}", queueBlocked: "目前佔用下載名額：{jobs}",
       history: "下載記錄", historySearch: "檔名或媒體位址", exportHistory: "匯出記錄", exportDetails: "匯出下載資訊",
@@ -141,6 +150,9 @@
       errorUnexpected: "下載失敗：{message}",
     },
     ru: {
+      loadingSource: "Восстановление сведений Telegram о медиа",
+      errorSourceNotLoaded: "В Telegram нет сведений об этом файле. Откройте исходное видео или сообщение и повторите попытку. Сохранённые части не удалены.",
+      errorSourceRestore: "Не удалось восстановить сведения Telegram о файле. Повторите после подключения Telegram или откройте исходное сообщение.",
       restarting: "Продолжение не удалось; пробуем с начала",
       queuePosition: "Место в очереди: {position}", queueBlocked: "Слоты заняты: {jobs}",
       history: "История загрузок", historySearch: "Имя файла или адрес медиа", exportHistory: "Экспорт записей", exportDetails: "Экспорт сведений",
@@ -178,6 +190,9 @@
       errorUnexpected: "Не удалось скачать: {message}",
     },
     my: {
+      loadingSource: "Telegram မီဒီယာအချက်အလက် ပြန်ယူနေသည်",
+      errorSourceNotLoaded: "Telegram တွင် ဤဖိုင်၏ မီဒီယာအချက်အလက် မရှိတော့ပါ။ မူရင်းဗီဒီယို သို့မဟုတ် မက်ဆေ့ချ်ကို ဖွင့်ပြီး ထပ်စမ်းပါ။ သိမ်းထားသောအပိုင်းများ မပျက်ပါ။",
+      errorSourceRestore: "Telegram မီဒီယာအချက်အလက် ပြန်မရပါ။ Telegram ချိတ်ဆက်ပြီးနောက် ထပ်စမ်းပါ သို့မဟုတ် မူရင်းမက်ဆေ့ချ်ကို ဖွင့်ပါ။",
       restarting: "ဆက်မရပါ၊ အစမှ ပြန်ဒေါင်းလုဒ်လုပ်ရန် ကြိုးစားနေသည်",
       queuePosition: "တန်းစီနေရာ: {position}", queueBlocked: "လက်ရှိဒေါင်းလုဒ်များ: {jobs}",
       history: "ဒေါင်းလုဒ်မှတ်တမ်း", historySearch: "ဖိုင်အမည် သို့မဟုတ် မီဒီယာလင့်ခ်", exportHistory: "မှတ်တမ်း ထုတ်ယူရန်", exportDetails: "အသေးစိတ် ထုတ်ယူရန်",
@@ -646,6 +661,7 @@
   const resumeRecord = task => ({
     id: task.id, key: task.key, url: task.url, kind: task.kind, fileName: task.fileName, preferredName: task.preferredName,
     originalFileName: task.originalFileName, initialUrl: task.initialUrl, pageUrl: task.pageUrl, createdAt: task.createdAt,
+    sourceMessage: task.sourceMessage,
     // Native handles are serializable; picker shims may return plain objects
     // with functions, which must not break checkpoint storage.
     fileHandle: task.fileHandle?.kind === "file" && typeof task.fileHandle.isSameEntry === "function"
@@ -662,7 +678,7 @@
     if (!record || (record.key !== task.key && !(record.key === `${task.kind}:${record.url}` &&
         getDownloadKey(record.url, task.kind) === task.key))) throw downloadError("errorCache");
     Object.assign(task, { offset: record.offset, received: record.offset, total: record.total,
-      mime: record.mime, validator: record.validator });
+      mime: record.mime, validator: record.validator, sourceMessage: record.sourceMessage || task.sourceMessage });
     await saveResumeRecord(task);
   };
   const stageResumeChunk = (task, offset, data) => resumeTransaction(["chunks"], "readwrite", tx =>
@@ -704,6 +720,111 @@
     ]) : `${kind}:${url}`;
   };
 
+  const WEB_A_CHANNEL_ID_BASE = 1000000000000n;
+  const webAAccountSlot = value => {
+    const slot = Number(value);
+    return slot > 1 && Number.isInteger(slot) ? String(slot) : "1";
+  };
+  const webAAccount = url => {
+    const identity = getWebAMediaIdentity(url);
+    return identity && { slot: webAAccountSlot(identity[2]), type: identity[3], id: identity[4] };
+  };
+  const isWebAChannelPeer = peerId => BigInt(peerId) < -WEB_A_CHANNEL_ID_BASE;
+  const extractPeerAccessHash = (localDb, peerId) => {
+    const peer = localDb?.chats?.[peerId] || localDb?.users?.[peerId];
+    const hash = peer?.accessHash?.value ?? peer?.accessHash;
+    return hash == null ? undefined : String(hash);
+  };
+  // Use Web A's existing account-scoped, read-only worker methods. A document
+  // URL is only an ID: the native worker also needs its in-memory file location.
+  const requestWebAInfo = (task, name, args, select, { timeout = 15000, retryInterval = 0 } = {}) => new Promise((resolve, reject) => {
+    const account = webAAccount(task.url);
+    const channel = new BroadcastChannel(`tt-global_${account.slot}`);
+    const messageId = `tel-media-${crypto.randomUUID()}`;
+    const signal = task.controller.signal;
+    let timer;
+    let repoll;
+    let settled = false;
+    const finish = (value, error) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      clearTimeout(repoll);
+      signal.removeEventListener("abort", abort);
+      channel.close();
+      if (error) reject(error); else resolve(value);
+    };
+    const abort = () => finish(null, signal.reason);
+    if (signal.aborted) { abort(); return; }
+    signal.addEventListener("abort", abort, { once: true });
+    timer = setTimeout(() => finish(null, downloadError("errorSourceRestore")), timeout);
+    channel.onmessage = event => {
+      try {
+        const value = select(event.data, messageId);
+        if (value !== undefined) finish(value);
+      } catch { finish(null, downloadError("errorSourceRestore")); }
+    };
+    const send = () => {
+      if (settled) return;
+      try { channel.postMessage({ type: "callApi", token: 0, messageId, name, args }); }
+      catch { finish(null, downloadError("errorSourceRestore")); return; }
+      if (retryInterval > 0 && !settled) repoll = setTimeout(send, retryInterval);
+    };
+    send();
+  });
+  const readWebADocument = task => requestWebAInfo(task, "broadcastLocalDbUpdateFull", [], data => {
+    if (data?.type !== "localDbUpdateFull") return;
+    const account = webAAccount(task.url);
+    const media = data.localDb?.[account.type === "photo" ? "photos" : "documents"]?.[account.id];
+    let sourceMessage;
+    const repair = media?.localRepairInfo;
+    if (repair?.type === "message" && typeof repair.peerId === "string" && /^-?\d+$/.test(repair.peerId) &&
+        Number.isSafeInteger(repair.id) && repair.id > 0) {
+      const accessHash = extractPeerAccessHash(data.localDb, repair.peerId);
+      sourceMessage = { account: account.slot, documentId: account.id, peerId: repair.peerId,
+        messageId: repair.id, accessHash };
+    }
+    const peerAccessHash = typeof task.sourceMessage?.peerId === "string"
+      ? extractPeerAccessHash(data.localDb, task.sourceMessage.peerId) : undefined;
+    // Retain only this task's message reference, never the native local DB.
+    return { exists: Boolean(media), sourceMessage, peerAccessHash };
+  }, { timeout: 10000, retryInterval: 1000 });
+  const prepareWebASource = async task => {
+    const account = webAAccount(task.url);
+    if (!account || !navigator.serviceWorker?.controller || typeof BroadcastChannel !== "function" ||
+        (task.total && task.offset === task.total && !task.restartRequested)) return;
+    const pageSlot = webAAccountSlot(new URL(location.href).searchParams.get("account"));
+    if (pageSlot !== account.slot) throw downloadError("errorSourceNotLoaded");
+    task.state = "loadingSource";
+    renderTask(task);
+    let current;
+    try { current = await readWebADocument(task); }
+    catch (error) {
+      if (task.controller.signal.aborted || task.sourceMessage) throw error;
+      // Older Web A builds may not expose this protocol; keep their fetch path.
+      return;
+    }
+    if (!current.exists) {
+      const source = task.sourceMessage;
+      const accessHash = source?.accessHash ?? current.peerAccessHash;
+      if (!source || source.account !== account.slot || source.documentId !== account.id ||
+          typeof source.peerId !== "string" || !/^-?\d+$/.test(source.peerId) ||
+          !Number.isSafeInteger(source.messageId) || source.messageId <= 0 ||
+          (isWebAChannelPeer(source.peerId) && (typeof accessHash !== "string" || !/^-?\d+$/.test(accessHash)))) {
+        throw downloadError("errorSourceNotLoaded");
+      }
+      await requestWebAInfo(task, "fetchMessagesById", [{
+        chat: { id: source.peerId, accessHash }, messageIds: [source.messageId],
+      }], (data, id) => data?.type === "messageResponse" && data.messageId === id ? true : undefined, { timeout: 15000 });
+      current = await readWebADocument(task);
+      if (!current.exists) throw downloadError("errorSourceRestore");
+    }
+    if (current.sourceMessage) {
+      task.sourceMessage = current.sourceMessage;
+      await saveResumeRecord(task);
+    }
+  };
+
   // Keep diagnostic metadata separately from the binary resume cache. Finishing,
   // cancelling or dismissing a task must not erase its address and last error.
   const HISTORY_DATABASE = "tel-media-downloader-history";
@@ -737,6 +858,8 @@
     createdAt: task.createdAt || (task.createdAt = Date.now()), updatedAt: Date.now(),
     state: task.state, offset: task.offset, received: task.received, total: task.total, mime: task.mime,
     lastRequest: task.lastRequest,
+    sourceMessage: task.sourceMessage ? { account: task.sourceMessage.account, documentId: task.sourceMessage.documentId,
+      peerId: task.sourceMessage.peerId, messageId: task.sourceMessage.messageId } : null,
     error: task.error ? { name: task.error.name, message: task.error.message,
       key: task.error.translationKey, params: task.error.params } : null,
     lastFailure: task.lastFailure || null,
@@ -962,7 +1085,7 @@
     const local = ["restoring", "saving"].includes(task.state) && task.localTotal > 0;
     const percent = local ? Math.min(100, Math.floor(task.localReceived * 100 / task.localTotal))
       : task.total ? Math.min(100, Math.floor(task.received * 100 / task.total)) : null;
-    progress.classList.toggle("tel-indeterminate", ["verifying", "restarting"].includes(task.state) || (["downloading", "waiting"].includes(task.state) && percent === null));
+    progress.classList.toggle("tel-indeterminate", ["verifying", "restarting", "loadingSource"].includes(task.state) || (["downloading", "waiting"].includes(task.state) && percent === null));
     if (percent === null) progress.removeAttribute("aria-valuenow");
     else progress.setAttribute("aria-valuenow", percent);
     const progressLabel = percent !== null && (local || task.state === "waiting")
@@ -1093,7 +1216,12 @@
       renderTask(task);
       await refreshResumeRecord(task);
       await discardUncommittedChunks(task);
+      await prepareWebASource(task);
       checkCancelled();
+      if (task.restartRequested) {
+        await restartResumeRecord(task);
+        Object.assign(task, { offset: 0, received: 0, total: null, mime: null, validator: null, restartRequested: false });
+      }
       if (task.handle) {
         try {
           writable = await task.handle.createWritable();
@@ -1207,6 +1335,9 @@
         try {
           await discardUncommittedChunks(task);
           refreshTaskUrl(task);
+          await prepareWebASource(task);
+          task.state = "restarting";
+          renderTask(task);
           // Validate that byte zero is reachable before discarding old parts.
           // Use an aligned request; sample only one byte so short files work.
           await retryMediaRequest(task, () => fetchMediaPart(task.url, 0, null, task.kind, {
@@ -1333,6 +1464,7 @@
       state: "preparing", received: task.offset, controller: new AbortController(), error: null, cancelling: false, pauseRequested: false,
       reusingDestination: false, registration: null,
       resumeAttempt: Boolean(task.persisted && task.offset && !restart), autoRestarted: false,
+      restartRequested: restart,
       retryAttempt: 0, retryDelay: 0, retryExhausted: false,
       localReceived: 0, localTotal: 0,
       startedAt: performance.now(), renderedAt: 0, finished: false,
@@ -1361,10 +1493,6 @@
         task.registration = task.persisted
           ? withResumeLock(task, async () => {
             await refreshResumeRecord(task);
-            if (restart) {
-              await restartResumeRecord(task);
-              Object.assign(task, { offset: 0, received: 0, total: null, mime: null, validator: null });
-            }
           }) : saveResumeRecord(task);
         await task.registration;
         task.persisted = true;
