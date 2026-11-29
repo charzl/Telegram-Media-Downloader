@@ -4,7 +4,7 @@
 // @name:zh-CN   Telegram 受限图片视频下载器
 // @name:zh-TW   Telegram 受限圖片影片下載器
 // @name:ru      Telegram: загрузчик медиафайлов
-// @version      2.1.6
+// @version      2.1.7
 // @namespace    https://github.com/Neet-Nestor/Telegram-Media-Downloader
 // @updateURL    https://raw.githubusercontent.com/charzl/Telegram-Media-Downloader/main/src/tel_download.js
 // @downloadURL  https://raw.githubusercontent.com/charzl/Telegram-Media-Downloader/main/src/tel_download.js
@@ -31,6 +31,10 @@
   const UI_MESSAGES = {
     en: {
       queuePosition: "Queue position: {position}", queueBlocked: "Slots occupied by: {jobs}",
+      history: "Download history", historySearch: "Filename or media address", exportHistory: "Export records", exportDetails: "Export details",
+      historyEmpty: "No matching download records.",
+      errorBlobExpired: "This temporary media address cannot survive a page refresh. Open the original media and click its Download button again.",
+      webAResumeHint: "On Telegram Web A, reopen the original media and wait until it can play before resuming; its address needs Telegram's loaded media data.",
       restoring: "Restoring saved data", verifying: "Checking media source", waiting: "Waiting for media data",
       localProgress: "{received} / {total} processed", waitingHint: "No new data yet. Requests time out after 30 seconds and retry automatically.",
       restart: "Download again from start", restartHint: "Discard this task's saved parts and download again using the remembered address and save location.",
@@ -63,6 +67,10 @@
     },
     "zh-CN": {
       queuePosition: "排队位置：{position}", queueBlocked: "当前占用下载名额：{jobs}",
+      history: "下载记录", historySearch: "文件名或媒体地址", exportHistory: "导出记录", exportDetails: "导出下载信息",
+      historyEmpty: "没有匹配的下载记录。",
+      errorBlobExpired: "此临时媒体地址在页面刷新后已失效，请打开原媒体并再次点击它的下载按钮。",
+      webAResumeHint: "Telegram Web A 请先重新打开原媒体，等到可以播放后再继续；该地址需要 Telegram 已加载的媒体数据。",
       restoring: "恢复已下载内容", verifying: "校验媒体来源", waiting: "等待媒体数据",
       localProgress: "已处理 {received} / {total}", waitingHint: "暂未收到新数据，请求将在 30 秒无响应后超时并自动重试。",
       restart: "从头重新下载", restartHint: "丢弃此任务已保存的分段，使用记住的地址和保存位置从头下载。",
@@ -95,6 +103,10 @@
     },
     "zh-TW": {
       queuePosition: "排隊位置：{position}", queueBlocked: "目前佔用下載名額：{jobs}",
+      history: "下載記錄", historySearch: "檔名或媒體位址", exportHistory: "匯出記錄", exportDetails: "匯出下載資訊",
+      historyEmpty: "沒有符合的下載記錄。",
+      errorBlobExpired: "此暫時媒體位址在頁面重新整理後已失效，請開啟原媒體並再次點擊它的下載按鈕。",
+      webAResumeHint: "Telegram Web A 請先重新開啟原媒體，等到可以播放後再繼續；該位址需要 Telegram 已載入的媒體資料。",
       restoring: "還原已下載內容", verifying: "檢查媒體來源", waiting: "等待媒體資料",
       localProgress: "已處理 {received} / {total}", waitingHint: "尚未收到新資料，請求將在 30 秒無回應後逾時並自動重試。",
       restart: "從頭重新下載", restartHint: "捨棄此任務已儲存的分段，使用記住的位址和儲存位置從頭下載。",
@@ -127,6 +139,10 @@
     },
     ru: {
       queuePosition: "Место в очереди: {position}", queueBlocked: "Слоты заняты: {jobs}",
+      history: "История загрузок", historySearch: "Имя файла или адрес медиа", exportHistory: "Экспорт записей", exportDetails: "Экспорт сведений",
+      historyEmpty: "Подходящие записи не найдены.",
+      errorBlobExpired: "Этот временный адрес недействителен после обновления страницы. Откройте исходное медиа и снова нажмите «Скачать».",
+      webAResumeHint: "В Telegram Web A сначала откройте исходное медиа и дождитесь воспроизведения: адресу нужны загруженные Telegram данные о медиа.",
       restoring: "Восстановление сохранённых данных", verifying: "Проверка источника", waiting: "Ожидание данных",
       localProgress: "Обработано {received} / {total}", waitingHint: "Новых данных пока нет. Через 30 секунд без ответа запрос будет повторён автоматически.",
       restart: "Скачать заново", restartHint: "Удалить сохранённые части и скачать заново по сохранённому адресу в прежний файл.",
@@ -159,6 +175,10 @@
     },
     my: {
       queuePosition: "တန်းစီနေရာ: {position}", queueBlocked: "လက်ရှိဒေါင်းလုဒ်များ: {jobs}",
+      history: "ဒေါင်းလုဒ်မှတ်တမ်း", historySearch: "ဖိုင်အမည် သို့မဟုတ် မီဒီယာလင့်ခ်", exportHistory: "မှတ်တမ်း ထုတ်ယူရန်", exportDetails: "အသေးစိတ် ထုတ်ယူရန်",
+      historyEmpty: "ကိုက်ညီသော ဒေါင်းလုဒ်မှတ်တမ်း မရှိပါ။",
+      errorBlobExpired: "စာမျက်နှာပြန်ဖွင့်ပြီးနောက် ယာယီမီဒီယာလင့်ခ် သုံးမရတော့ပါ။ မူရင်းမီဒီယာကိုဖွင့်ပြီး ဒေါင်းလုဒ်ခလုတ်ကို ထပ်နှိပ်ပါ။",
+      webAResumeHint: "Telegram Web A တွင် မူရင်းမီဒီယာကို ပြန်ဖွင့်ပြီး ဖွင့်ကြည့်နိုင်သည်အထိ စောင့်ပါ။ လင့်ခ်အတွက် Telegram က မီဒီယာဒေတာကို ပြန်တင်ရန်လိုသည်။",
       restoring: "သိမ်းထားသောဒေတာ ပြန်လည်ရယူနေသည်", verifying: "မီဒီယာရင်းမြစ် စစ်ဆေးနေသည်", waiting: "မီဒီယာဒေတာ စောင့်နေသည်",
       localProgress: "{received} / {total} ပြီးစီးသည်", waitingHint: "ဒေတာအသစ် မရသေးပါ။ စက္ကန့် ၃၀ မတုံ့ပြန်လျှင် အလိုအလျောက် ထပ်စမ်းမည်။",
       restart: "အစမှ ပြန်ဒေါင်းလုဒ်လုပ်ရန်", restartHint: "သိမ်းထားသောအပိုင်းများကို ဖယ်ပြီး မှတ်ထားသောလင့်ခ်နှင့် နေရာတွင် အစမှ ပြန်ဒေါင်းလုဒ်လုပ်မည်။",
@@ -340,6 +360,8 @@
     resetTimeout();
     try {
       checkAborted();
+      options.onRequest?.({ url, range: url.startsWith("blob:") ? null
+        : `bytes=${offset}-${options.end ?? offset + DOWNLOAD_CHUNK_SIZE - 1}`, at: Date.now() });
       const res = await networkRequest(() => fetch(url, {
         headers: url.startsWith("blob:") ? {} : {
           Range: `bytes=${offset}-${options.end ?? offset + DOWNLOAD_CHUNK_SIZE - 1}`,
@@ -347,6 +369,10 @@
         },
         signal: controller.signal,
       }));
+      options.onResponse?.({ url, range: url.startsWith("blob:") ? null
+        : `bytes=${offset}-${options.end ?? offset + DOWNLOAD_CHUNK_SIZE - 1}`,
+        status: res.status, contentRange: res.headers.get("Content-Range"),
+        contentType: res.headers.get("Content-Type"), at: Date.now() });
       if (res.status !== 200 && res.status !== 206) {
         const error = downloadError("errorHttp", { status: res.status });
         error.retryable = [408, 429].includes(res.status) || (res.status >= 500 && res.status <= 599);
@@ -502,7 +528,20 @@
       return {};
     }
   };
-  const getDownloadFileName = (url, mime, kind) => {
+  const getWebAMediaIdentity = url => {
+    try {
+      const parsed = new URL(url, location.href);
+      if (parsed.origin !== location.origin ||
+          !["web.telegram.org", "webz.telegram.org"].includes(parsed.hostname)) return null;
+      // Web A uses a service-worker route, not a permanent file URL. Keep the
+      // account and size variant, but exclude per-session suffixes and queries.
+      const match = decodeURIComponent(parsed.pathname).match(/^\/(?:a\/)?progressive\/(document|photo)(-?\d+)(?::\d+)?$/);
+      if (!match) return null;
+      return ["webA", parsed.origin, parsed.searchParams.get("account") || "0", match[1], match[2],
+        parsed.searchParams.get("size") || ""];
+    } catch { return null; }
+  };
+  const getDownloadFileName = (url, mime, kind, fallbackName) => {
     const extensions = {
       "video/mp4": ["mp4", "m4v"], "video/webm": ["webm"],
       "video/quicktime": ["mov"], "video/x-matroska": ["mkv"],
@@ -523,7 +562,9 @@
         // Some blob URLs do not carry a filename.
       }
     }
-    name = (name || hashCode(url).toString(36)).replace(/[\x00-\x1f\x7f<>:"/\\|?*]/g, "_");
+    const identity = getWebAMediaIdentity(url);
+    name = (name || fallbackName || hashCode(identity ? JSON.stringify([kind, ...identity]) : url).toString(36))
+      .replace(/[\x00-\x1f\x7f<>:"/\\|?*]/g, "_");
     const allowed = extensions[mime?.toLowerCase()] || (mime ? null :
       (kind === "video" ? ["mp4"] : kind === "audio" ? ["ogg"] : ["jpg"]));
     const dot = name.lastIndexOf(".");
@@ -548,6 +589,7 @@
   const downloadQueue = [];
   const MAX_CONCURRENT_DOWNLOADS = 2;
   let runningDownloads = 0;
+  let historyOpen = false;
 
   // Stage fixed-size blocks on disk, then advance the checkpoint only after the
   // full response validates. Orphaned blocks beyond that offset are disposable.
@@ -598,6 +640,7 @@
   const readResumeChunk = (id, offset) => resumeTransaction(["chunks"], "readonly", tx => tx.objectStore("chunks").get([id, offset]));
   const resumeRecord = task => ({
     id: task.id, key: task.key, url: task.url, kind: task.kind, fileName: task.fileName, preferredName: task.preferredName,
+    originalFileName: task.originalFileName, initialUrl: task.initialUrl, pageUrl: task.pageUrl, createdAt: task.createdAt,
     // Native handles are serializable; picker shims may return plain objects
     // with functions, which must not break checkpoint storage.
     fileHandle: task.fileHandle?.kind === "file" && typeof task.fileHandle.isSameEntry === "function"
@@ -611,7 +654,8 @@
   });
   const refreshResumeRecord = async task => {
     const record = await readResumeRecord(task.id);
-    if (!record || record.key !== task.key) throw downloadError("errorCache");
+    if (!record || (record.key !== task.key && !(record.key === `${task.kind}:${record.url}` &&
+        getDownloadKey(record.url, task.kind) === task.key))) throw downloadError("errorCache");
     Object.assign(task, { offset: record.offset, received: record.offset, total: record.total,
       mime: record.mime, validator: record.validator });
     await saveResumeRecord(task);
@@ -644,6 +688,8 @@
     } finally { clearTimeout(timer); }
   };
   const getDownloadKey = (url, kind) => {
+    const webAIdentity = getWebAMediaIdentity(url);
+    if (webAIdentity) return JSON.stringify([kind, ...webAIdentity]);
     const metadata = getMediaMetadata(url);
     const source = metadata?.location;
     // file_reference may expire; the immutable Telegram document ID lets a fresh
@@ -652,6 +698,85 @@
       kind, metadata.dcId, source._, String(source.id), source.thumb_size || "",
     ]) : `${kind}:${url}`;
   };
+
+  // Keep diagnostic metadata separately from the binary resume cache. Finishing,
+  // cancelling or dismissing a task must not erase its address and last error.
+  const HISTORY_DATABASE = "tel-media-downloader-history";
+  const HISTORY_LIMIT = 500;
+  let historyDatabase;
+  let historyWrites = Promise.resolve();
+  let historyStorageError;
+  const openHistoryDatabase = () => {
+    if (!historyDatabase) historyDatabase = new Promise((resolve, reject) => {
+      const request = indexedDB.open(HISTORY_DATABASE, 1);
+      request.onupgradeneeded = () => {
+        const records = request.result.createObjectStore("records", { keyPath: "id" });
+        records.createIndex("updatedAt", "updatedAt");
+      };
+      request.onerror = () => reject(request.error);
+      request.onblocked = () => reject(new Error("Download history storage is blocked by another tab"));
+      request.onsuccess = () => {
+        const db = request.result;
+        db.onversionchange = () => { db.close(); historyDatabase = null; };
+        resolve(db);
+      };
+    }).catch(error => { historyDatabase = null; throw error; });
+    return historyDatabase;
+  };
+  const downloadHistoryRecord = task => ({
+    id: task.id, key: task.key, kind: task.kind, fileName: task.fileName,
+    originalFileName: task.originalFileName || task.fileName,
+    initialUrl: task.initialUrl || task.url, url: task.url,
+    pageUrl: task.pageUrl || location.href,
+    sourceType: task.url.startsWith("blob:") ? "blob" : getWebAMediaIdentity(task.url) ? "webA-progressive" : "url",
+    createdAt: task.createdAt || (task.createdAt = Date.now()), updatedAt: Date.now(),
+    state: task.state, offset: task.offset, received: task.received, total: task.total, mime: task.mime,
+    lastRequest: task.lastRequest,
+    error: task.error ? { name: task.error.name, message: task.error.message,
+      key: task.error.translationKey, params: task.error.params } : null,
+    lastFailure: task.lastFailure || null,
+  });
+  const saveDownloadHistory = task => {
+    const record = downloadHistoryRecord(task);
+    historyWrites = historyWrites.then(async () => {
+      const db = await openHistoryDatabase();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction("records", "readwrite");
+        const records = tx.objectStore("records");
+        records.put(record);
+        // Bound metadata independently of media caches; newest records win.
+        const cursor = records.index("updatedAt").openCursor(null, "prev");
+        let count = 0;
+        cursor.onsuccess = () => {
+          if (!cursor.result) return;
+          if (++count > HISTORY_LIMIT) cursor.result.delete();
+          cursor.result.continue();
+        };
+        tx.oncomplete = resolve;
+        tx.onabort = () => reject(tx.error);
+      });
+      historyStorageError = null;
+    }).catch(error => {
+      // Optional diagnostics must never make an otherwise valid download fail.
+      historyStorageError = error;
+      logger.info(`Cannot save download history: ${error.message}`);
+    });
+    return historyWrites;
+  };
+  const readDownloadHistory = async () => {
+    await historyWrites;
+    if (historyStorageError) throw historyStorageError;
+    const db = await openHistoryDatabase();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction("records");
+      const request = tx.objectStore("records").getAll();
+      tx.oncomplete = () => resolve(request.result.sort((a, b) => b.updatedAt - a.updatedAt));
+      tx.onabort = () => reject(tx.error);
+    });
+  };
+  const exportDownloadRecords = records => saveMediaBlob(new Blob([JSON.stringify({
+    schemaVersion: 1, exportedAt: new Date().toISOString(), origin: location.origin, records,
+  }, null, 2)], { type: "application/json" }), "telegram-download-records.json");
 
   const visitCachedMedia = async (task, write, onProgress) => {
     let offset = 0;
@@ -738,7 +863,8 @@
   const updateTaskPanel = () => {
     const panel = document.getElementById("tel-downloader-progress-bar-container");
     if (!panel) return;
-    panel.hidden = !panel.querySelector(".tel-task");
+    panel.hidden = !panel.querySelector(".tel-task") && !historyOpen;
+    historyLauncher.hidden = !panel.hidden;
     if (panel.hidden) setSettingsOpen(false);
     panel.querySelector(".tel-panel-title").textContent = activeDownloads.size
       ? t("downloadsCount", { count: integerFormat.format(activeDownloads.size) }) : t("downloads");
@@ -801,7 +927,8 @@
         <span class="tel-task-state" role="status" aria-live="polite"></span>
         <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div></div><p></p></div>
         <p class="tel-task-details"></p><p class="tel-task-error"></p><p class="tel-task-resume-hint"></p>
-        <div class="tel-task-actions"><button type="button" data-action="pause"></button><button type="button" data-action="retry" hidden></button><button type="button" data-action="restart" hidden></button><button type="button" data-action="location" hidden></button></div>`;
+        <div class="tel-task-actions"><button type="button" data-action="details"></button><button type="button" data-action="pause"></button><button type="button" data-action="retry" hidden></button><button type="button" data-action="restart" hidden></button><button type="button" data-action="location" hidden></button></div>`;
+      card.querySelector('[data-action="details"]').onclick = () => exportDownloadRecords([downloadHistoryRecord(task)]);
       card.querySelector('[data-action="dismiss"]').onclick = () => dismissTask(task);
       card.querySelector('[data-action="pause"]').onclick = () => stopTask(task, true);
       card.querySelector('[data-action="retry"]').onclick = () => {
@@ -858,6 +985,7 @@
     error.hidden = !task.error;
     const hint = card.querySelector(".tel-task-resume-hint");
     hint.textContent = t("resumeHint");
+    if (getWebAMediaIdentity(task.url)) hint.textContent += " " + t("webAResumeHint");
     if (task.retryExhausted) hint.textContent += " " + t("retryExhausted");
     else if (task.error?.retryAfterMs > MAX_AUTO_RETRY_DELAY) hint.textContent += " " + t("retryLater");
     hint.hidden = !task.persisted || !["paused", "failed"].includes(task.state);
@@ -866,6 +994,7 @@
     pause.hidden = task.finished;
     pause.disabled = task.state === "saving" || task.cancelling;
     card.querySelector('[data-action="dismiss"]').disabled = task.state === "saving";
+    card.querySelector('[data-action="details"]').textContent = t("exportDetails");
     const retry = card.querySelector('[data-action="retry"]');
     retry.textContent = t(task.persisted && (task.offset || task.state === "paused") ? "resume" : "retry");
     retry.hidden = !["paused", "failed", "cancelled"].includes(task.state);
@@ -938,13 +1067,20 @@
     task.progressTimer = null;
     task.state = state;
     task.error = error;
+    if (error) task.lastFailure = { at: Date.now(), url: task.url, request: task.lastRequest,
+      name: error.name, message: error.message, key: error.translationKey, params: error.params };
+    task.historySaved = saveDownloadHistory(task);
     if (activeDownloads.get(task.key) === task) activeDownloads.delete(task.key);
     if (error) logger.error(error, task.fileName);
     renderTask(task);
     if (!task.persisted && !document.getElementById("tel-downloader-progress-" + task.id)) downloadTasks.delete(task.id);
     updateTaskPanel();
     task.result = { state, fileName: task.fileName, received: task.received };
-    if (!task.running) task.resolve?.(task.result);
+    if (!task.running) {
+      const resolve = task.resolve;
+      const result = task.result;
+      task.historySaved.then(() => resolve?.(result));
+    }
   };
   const runTask = async (task) => {
     let writable;
@@ -986,6 +1122,8 @@
         renderTask(task);
         const probe = await retryMediaRequest(task, () => fetchMediaPart(task.url, task.offset - sample.byteLength, task.total, task.kind, {
           signal: task.controller.signal, end: task.offset - 1, mime: task.mime, validator: task.validator,
+          onResponse: details => { task.lastRequest = details; },
+          onRequest: details => { task.lastRequest = details; },
           sampleSize: sample.byteLength,
         }));
         if (probe.sample.length !== sample.length || probe.sample.some((byte, index) => byte !== sample[index])) {
@@ -998,6 +1136,8 @@
         let written = 0;
         const part = await retryMediaRequest(task, () => fetchMediaPart(task.url, task.offset, task.total, task.kind, {
           signal: task.controller.signal,
+          onResponse: details => { task.lastRequest = details; },
+          onRequest: details => { task.lastRequest = details; },
           stage: (offset, data) => stageResumeChunk(task, offset, data), mime: task.mime, validator: task.validator,
           write: writable ? async chunk => { await writable.write(chunk); written += chunk.byteLength; } : undefined,
           onWaiting: () => { task.state = "waiting"; renderTask(task); },
@@ -1026,13 +1166,14 @@
           written = 0;
         });
         checkCancelled();
-        task.fileName = task.preferredName || getDownloadFileName(task.url, part.mime, task.kind);
+        task.fileName = task.preferredName || getDownloadFileName(task.url, part.mime, task.kind, task.fileName);
         await saveResumePart(task, part);
         task.offset = part.nextOffset;
         task.total = part.totalSize;
         task.mime = part.mime;
         task.validator ||= part.validator;
         task.received = task.offset;
+        void saveDownloadHistory(task);
         renderTask(task);
       }
       checkCancelled();
@@ -1104,7 +1245,8 @@
       task.running = true;
       withResumeLock(task, () => runTask(task)).catch(error => {
         finishTask(task, "failed", error);
-      }).finally(() => {
+      }).finally(async () => {
+        await task.historySaved;
         task.running = false;
         if (task.finished) { renderTask(task); task.resolve?.(task.result); }
         releaseDownloadSlot(task);
@@ -1135,7 +1277,9 @@
       id: Math.random().toString(36).slice(2) + Date.now().toString(36),
       key, url, kind, fileName: getDownloadFileName(url, getMediaMetadata(url)?.mimeType, kind),
       offset: 0, total: null, mime: null, validator: null,
+      initialUrl: url, pageUrl: location.href, createdAt: Date.now(),
     };
+    task.originalFileName = task.fileName;
     downloadTasks.set(task.id, task);
     return startTask(task);
   };
@@ -1143,7 +1287,7 @@
     // Telegram may replace an expired file reference in a mounted player. Only
     // reuse a URL with the same document identity, never a matching filename.
     const selector = task.kind === "image" ? "img" : task.kind;
-    const viewer = document.querySelector(".media-viewer-whole");
+    const viewer = document.querySelector("#MediaViewer .MediaViewerSlide--active, .media-viewer-whole");
     const candidates = [...(viewer?.querySelectorAll(selector) || []), ...document.querySelectorAll(selector)];
     for (const media of candidates) {
       const url = getMediaSource(media);
@@ -1164,6 +1308,11 @@
     task.promise = new Promise(resolve => { task.resolve = resolve; });
     activeDownloads.set(task.key, task);
     showTask(task);
+    void saveDownloadHistory(task);
+    if (task.sourceExpired && (restart || !task.total || task.offset < task.total)) {
+      finishTask(task, "failed", downloadError("errorBlobExpired"));
+      return task.promise;
+    }
     navigator.storage?.persist?.().catch(() => {});
     const enqueue = async (handle) => {
       if (task.controller !== runController || task.finished || task.cancelling || runController.signal.aborted) return;
@@ -1235,17 +1384,28 @@
   };
   const restoreResumeTasks = async () => {
     try {
-      const records = await resumeTransaction(["tasks"], "readonly", tx => tx.objectStore("tasks").getAll());
+      const [records, history] = await Promise.all([
+        resumeTransaction(["tasks"], "readonly", tx => tx.objectStore("tasks").getAll()),
+        readDownloadHistory().catch(() => []),
+      ]);
+      const byId = new Map(history.map(record => [record.id, record]));
       for (const record of records) {
         if (typeof record.id !== "string" || typeof record.url !== "string" ||
             !["video", "audio", "image"].includes(record.kind) ||
             !Number.isSafeInteger(record.offset) || record.offset < 0 ||
             (record.total !== null && (!Number.isSafeInteger(record.total) || record.total < record.offset)) ||
-            record.key !== getDownloadKey(record.url, record.kind) || downloadTasks.has(record.id)) continue;
-        const task = { ...record, persisted: true, finished: true, state: "paused",
+            (record.key !== getDownloadKey(record.url, record.kind) && record.key !== `${record.kind}:${record.url}`) ||
+            downloadTasks.has(record.id)) continue;
+        const previous = byId.get(record.id);
+        const task = { ...record, key: getDownloadKey(record.url, record.kind), persisted: true, finished: true, state: "paused",
+          initialUrl: record.initialUrl || previous?.initialUrl || record.url,
+          originalFileName: record.originalFileName || previous?.originalFileName || record.fileName,
+          pageUrl: record.pageUrl || previous?.pageUrl, createdAt: record.createdAt || previous?.createdAt,
+          sourceExpired: record.url.startsWith("blob:"), lastRequest: previous?.lastRequest, lastFailure: previous?.lastFailure,
           received: record.offset, startedAt: performance.now(), renderedAt: 0 };
         downloadTasks.set(task.id, task);
         showTask(task);
+        if (!previous) void saveDownloadHistory(task);
       }
     } catch (error) { logger.error(error); }
   };
@@ -1532,8 +1692,14 @@
         <button class="tel-panel-toggle" type="button" aria-expanded="true" aria-controls="tel-task-list"></button>
       </div>
     </div>
-    <div id="tel-download-settings" class="tel-language-setting" hidden><label for="tel-download-language"></label><select id="tel-download-language"></select></div>
+    <div id="tel-download-settings" hidden>
+      <div class="tel-language-setting"><label for="tel-download-language"></label><select id="tel-download-language"></select></div>
+      <div class="tel-history-setting"><label for="tel-history-search"></label><input id="tel-history-search" type="search"><button type="button" data-action="history-export"></button><p class="tel-history-status" role="status" hidden></p></div>
+    </div>
     <div id="tel-task-list" class="tel-task-list"></div>`;
+  const historyLauncher = document.createElement("button");
+  historyLauncher.id = "tel-download-history-launcher";
+  historyLauncher.type = "button";
   const languageSelect = panel.querySelector("select");
   const settings = panel.querySelector("#tel-download-settings");
   const settingsToggle = panel.querySelector(".tel-settings-toggle");
@@ -1544,19 +1710,45 @@
     if (open) languageSelect.focus();
     else if (returnFocus && !panel.hidden) settingsToggle.focus();
   };
-  settingsToggle.onclick = () => setSettingsOpen(settings.hidden);
+  settingsToggle.onclick = () => { setSettingsOpen(settings.hidden); if (settings.hidden) historyOpen = false; updateTaskPanel(); };
+  historyLauncher.onclick = () => {
+    historyOpen = true;
+    updateTaskPanel();
+    setSettingsOpen(true);
+    panel.querySelector("#tel-history-search").focus();
+  };
+  panel.querySelector('[data-action="history-export"]').onclick = async () => {
+    const status = panel.querySelector(".tel-history-status");
+    status.hidden = true;
+    try {
+      const query = panel.querySelector("#tel-history-search").value.trim().toLowerCase();
+      const records = (await readDownloadHistory()).filter(record =>
+        [record.fileName, record.originalFileName, record.url, record.initialUrl, record.id]
+          .some(value => typeof value === "string" && value.toLowerCase().includes(query)));
+      if (records.length) exportDownloadRecords(records);
+      else { status.textContent = t("historyEmpty"); status.hidden = false; }
+    } catch (error) {
+      status.textContent = t("errorStorage", { message: error.message });
+      status.hidden = false;
+    }
+  };
   panel.addEventListener("keydown", event => {
     if (event.key === "Escape" && !settings.hidden) {
       event.preventDefault();
       event.stopPropagation();
       setSettingsOpen(false);
+      historyOpen = false;
+      updateTaskPanel();
     }
   });
   // Wait for the click: closing settings moves this bottom-anchored panel,
   // which must not move a control between pointer-down and pointer-up.
   document.addEventListener("click", event => {
-    if (!settings.hidden && !settings.contains(event.target) && !settingsToggle.contains(event.target)) {
+    if (!settings.hidden && !settings.contains(event.target) && !settingsToggle.contains(event.target) &&
+        !historyLauncher.contains(event.target)) {
       setSettingsOpen(false);
+      historyOpen = false;
+      updateTaskPanel();
     }
   });
   for (const [value, label] of [["auto", ""], ...Object.entries(UI_LANGUAGES)]) {
@@ -1575,6 +1767,12 @@
     settingsToggle.title = t("settings");
     settingsToggle.setAttribute("aria-label", t("settings"));
     panel.querySelector("label").textContent = t("language");
+    historyLauncher.textContent = t("history");
+    historyLauncher.lang = uiLanguage;
+    panel.querySelector('label[for="tel-history-search"]').textContent = t("history");
+    panel.querySelector("#tel-history-search").placeholder = t("historySearch");
+    panel.querySelector('[data-action="history-export"]').textContent = t("exportHistory");
+    panel.querySelector(".tel-history-status").hidden = true;
     languageSelect.querySelector('[value="auto"]').textContent = t("automatic");
     languageSelect.value = languagePreference;
     panel.querySelector(".tel-panel-toggle").textContent = t(panel.querySelector(".tel-task-list").hidden ? "show" : "hide");
@@ -1613,6 +1811,8 @@
   };
   const style = document.createElement("style");
   style.textContent = `
+    #tel-download-history-launcher { position: fixed; z-index: 9999; right: 12px; bottom: 12px; max-width: calc(100vw - 24px); padding: 8px 12px; border: 1px solid #8886; border-radius: 8px; color: #fff; background: #303030; font: 13px/1.5 system-ui, sans-serif; cursor: pointer; }
+    #tel-download-history-launcher[hidden] { display: none !important; }
     #tel-downloader-progress-bar-container {
       --tel-bg: #fff; --tel-fg: #202b36; --tel-muted: #556472; --tel-line: #d9e1e8;
       --tel-track: #e9eef3; --tel-accent: #1967b3; --tel-error: #b42318;
@@ -1637,6 +1837,10 @@
     #tel-downloader-progress-bar-container .tel-panel-tools { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
     #tel-downloader-progress-bar-container .tel-language-setting { display: flex; align-items: center; gap: 8px; padding: 0 12px 10px; flex-shrink: 0; }
     #tel-downloader-progress-bar-container .tel-language-setting label { flex: 1; min-width: 0; color: var(--tel-muted); overflow-wrap: anywhere; }
+    #tel-downloader-progress-bar-container .tel-history-setting { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px 10px; }
+    #tel-download-settings { flex-shrink: 0; max-height: 50vh; overflow-y: auto; }
+    #tel-downloader-progress-bar-container .tel-history-setting label, #tel-downloader-progress-bar-container .tel-history-status { width: 100%; overflow-wrap: anywhere; color: var(--tel-muted); }
+    #tel-downloader-progress-bar-container .tel-history-setting input { flex: 1; width: 100px; min-width: 0; min-height: 32px; padding: 4px; border: 1px solid var(--tel-line); border-radius: 6px; background: var(--tel-bg); color: var(--tel-fg); font: inherit; }
     #tel-downloader-progress-bar-container select { width: 150px; max-width: 55%; min-width: 0; min-height: 32px; font: inherit; color: var(--tel-fg); background: var(--tel-bg); border: 1px solid var(--tel-line); border-radius: 6px; padding: 4px; }
     #tel-downloader-progress-bar-container .tel-task-list { min-height: 0; overflow-y: auto; max-height: 440px; overscroll-behavior: contain; }
     #tel-downloader-progress-bar-container .tel-task { padding: 12px; border-top: 1px solid var(--tel-line); }
@@ -1666,6 +1870,7 @@
   `;
   document.head.appendChild(style);
   document.body.appendChild(panel);
+  document.body.appendChild(historyLauncher);
   refreshLanguage();
   const resumeTasksReady = restoreResumeTasks();
   void cleanOldExports();
