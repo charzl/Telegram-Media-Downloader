@@ -13,6 +13,18 @@ exports.launch = () => chromium.launch({
 
 exports.installScript = page => page.addScriptTag({ content: source });
 
+// Playwright 1.58 treats the Promise returned by an async waitForFunction
+// predicate as truthy, even when it resolves to false. Await each check here.
+exports.waitForPage = async (page, predicate, argument) => {
+  const deadline = Date.now() + 5000;
+  while (true) {
+    const value = await page.evaluate(predicate, argument);
+    if (value) return value;
+    if (Date.now() >= deadline) throw new Error('Timed out waiting for asynchronous page state');
+    await new Promise(resolve => setTimeout(resolve, 10));
+  }
+};
+
 exports.openPage = async (browser, html = '', pathname = '/k/', options = {}) => {
   const page = options.context ? await options.context.newPage()
     : await browser.newPage({ locale: options.locale || 'en-US' });

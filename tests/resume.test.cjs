@@ -1,6 +1,6 @@
 const { test, before, after, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
-const { launch, openPage } = require('./helpers.cjs');
+const { launch, openPage, waitForPage } = require('./helpers.cjs');
 let browser;
 let context;
 before(async () => { browser = await launch(); });
@@ -132,7 +132,7 @@ test('another tab cannot resume or delete an active download', async () => {
   await first.close();
   // Closing a page and the browser process releasing its locks are separate
   // events. Wait for the latter before simulating the next user attempt.
-  await second.waitForFunction(async () => {
+  await waitForPage(second, async () => {
     const { held } = await navigator.locks.query();
     return !held.some(lock => lock.name.startsWith('tel-media-download:'));
   });
@@ -156,7 +156,7 @@ test('resuming waits for a short lock handover instead of rejecting the new owne
   const done = finishResumedDownload(second);
   // Attach a rejection handler immediately while coordinating the lock owner.
   done.catch(() => {});
-  await second.waitForFunction(async () => {
+  await waitForPage(second, async () => {
     const { pending } = await navigator.locks.query();
     return pending.some(lock => lock.name.startsWith('tel-media-download:'));
   });

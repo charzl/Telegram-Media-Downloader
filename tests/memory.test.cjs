@@ -1,6 +1,6 @@
 const { test, before, after, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
-const { launch, openPage } = require('./helpers.cjs');
+const { launch, openPage, waitForPage } = require('./helpers.cjs');
 const MiB = 1024 * 1024;
 let browser;
 let context;
@@ -116,7 +116,7 @@ test('unvalidated staged blocks are discarded after closing the page and before 
       };
     };
   });
-  await first.waitForFunction(async cacheSource => {
+  await waitForPage(first, async cacheSource => {
     const value = await (0, eval)('(' + cacheSource + ')')();
     return value.offset === 3 && value.chunks.length === 3;
   }, cache.toString());
@@ -258,7 +258,7 @@ test('export cleanup removes only expired export files and keeps recent or unrel
       await writable.close();
     }
   } });
-  await page.waitForFunction(async () => {
+  await waitForPage(page, async () => {
     const root = await navigator.storage.getDirectory();
     const directory = await root.getDirectoryHandle('tel-media-downloader-exports');
     const names = [];
