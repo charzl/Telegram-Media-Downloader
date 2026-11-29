@@ -20,7 +20,14 @@ exports.openPage = async (browser, html = '', pathname = '/k/', options = {}) =>
     ? route.fulfill({ contentType: 'text/html', body: html })
     : route.abort());
   await page.goto('https://web.telegram.org' + pathname);
-  await page.evaluate(() => {
+  await exports.preparePage(page);
+  if (options.beforeScript) await page.evaluate(options.beforeScript);
+  await exports.installScript(page);
+  await page.evaluate(() => downloadsReady);
+  return page;
+};
+
+exports.preparePage = page => page.evaluate(() => {
     window.ticks = [];
     window.setInterval = fn => ticks.push(fn);
     window.refresh = () => ticks.forEach(fn => fn());
@@ -73,11 +80,6 @@ exports.openPage = async (browser, html = '', pathname = '/k/', options = {}) =>
         await new Promise(resolve => setTimeout(resolve, 10));
       }
     };
-  });
-  if (options.beforeScript) await page.evaluate(options.beforeScript);
-  await exports.installScript(page);
-  await page.evaluate(() => downloadsReady);
-  return page;
-};
+});
 
 exports.media = content => `<div class="media-viewer-whole"><div class="media-viewer-movers"><div class="media-viewer-aspecter">${content}</div></div><div class="media-viewer-topbar"><div class="media-viewer-buttons"></div></div></div>`;
