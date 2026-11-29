@@ -4,7 +4,7 @@
 // @name:zh-CN   Telegram 受限图片视频下载器
 // @name:zh-TW   Telegram 受限圖片影片下載器
 // @name:ru      Telegram: загрузчик медиафайлов
-// @version      2.1.7
+// @version      2.1.8
 // @namespace    https://github.com/Neet-Nestor/Telegram-Media-Downloader
 // @updateURL    https://raw.githubusercontent.com/charzl/Telegram-Media-Downloader/main/src/tel_download.js
 // @downloadURL  https://raw.githubusercontent.com/charzl/Telegram-Media-Downloader/main/src/tel_download.js
@@ -30,6 +30,8 @@
   };
   const UI_MESSAGES = {
     en: {
+      mediaLink: "Media link (Web A)", mediaKind: "Media type", downloadLink: "Download link",
+      errorMediaLink: "Paste a Telegram Web A progressive media URL from this site's address, using the same account.",
       queuePosition: "Queue position: {position}", queueBlocked: "Slots occupied by: {jobs}",
       history: "Download history", historySearch: "Filename or media address", exportHistory: "Export records", exportDetails: "Export details",
       historyEmpty: "No matching download records.",
@@ -66,6 +68,8 @@
       errorUnexpected: "Download failed: {message}",
     },
     "zh-CN": {
+      mediaLink: "媒体链接（Web A）", mediaKind: "媒体类型", downloadLink: "下载链接",
+      errorMediaLink: "请粘贴当前 Telegram 站点、同一账号的 Web A progressive 媒体地址。",
       queuePosition: "排队位置：{position}", queueBlocked: "当前占用下载名额：{jobs}",
       history: "下载记录", historySearch: "文件名或媒体地址", exportHistory: "导出记录", exportDetails: "导出下载信息",
       historyEmpty: "没有匹配的下载记录。",
@@ -102,6 +106,8 @@
       errorUnexpected: "下载失败：{message}",
     },
     "zh-TW": {
+      mediaLink: "媒體連結（Web A）", mediaKind: "媒體類型", downloadLink: "下載連結",
+      errorMediaLink: "請貼上目前 Telegram 網站、同一帳號的 Web A progressive 媒體位址。",
       queuePosition: "排隊位置：{position}", queueBlocked: "目前佔用下載名額：{jobs}",
       history: "下載記錄", historySearch: "檔名或媒體位址", exportHistory: "匯出記錄", exportDetails: "匯出下載資訊",
       historyEmpty: "沒有符合的下載記錄。",
@@ -138,6 +144,8 @@
       errorUnexpected: "下載失敗：{message}",
     },
     ru: {
+      mediaLink: "Ссылка на медиа (Web A)", mediaKind: "Тип медиа", downloadLink: "Скачать по ссылке",
+      errorMediaLink: "Вставьте progressive-ссылку Telegram Web A с этого сайта для того же аккаунта.",
       queuePosition: "Место в очереди: {position}", queueBlocked: "Слоты заняты: {jobs}",
       history: "История загрузок", historySearch: "Имя файла или адрес медиа", exportHistory: "Экспорт записей", exportDetails: "Экспорт сведений",
       historyEmpty: "Подходящие записи не найдены.",
@@ -174,6 +182,8 @@
       errorUnexpected: "Не удалось скачать: {message}",
     },
     my: {
+      mediaLink: "မီဒီယာလင့်ခ် (Web A)", mediaKind: "မီဒီယာအမျိုးအစား", downloadLink: "လင့်ခ်မှ ဒေါင်းလုဒ်လုပ်ရန်",
+      errorMediaLink: "ဤ Telegram ဆိုက်နှင့် အကောင့်တူသော Web A progressive မီဒီယာလင့်ခ်ကို ထည့်ပါ။",
       queuePosition: "တန်းစီနေရာ: {position}", queueBlocked: "လက်ရှိဒေါင်းလုဒ်များ: {jobs}",
       history: "ဒေါင်းလုဒ်မှတ်တမ်း", historySearch: "ဖိုင်အမည် သို့မဟုတ် မီဒီယာလင့်ခ်", exportHistory: "မှတ်တမ်း ထုတ်ယူရန်", exportDetails: "အသေးစိတ် ထုတ်ယူရန်",
       historyEmpty: "ကိုက်ညီသော ဒေါင်းလုဒ်မှတ်တမ်း မရှိပါ။",
@@ -1694,6 +1704,11 @@
     </div>
     <div id="tel-download-settings" hidden>
       <div class="tel-language-setting"><label for="tel-download-language"></label><select id="tel-download-language"></select></div>
+      <form id="tel-link-download" class="tel-link-setting" hidden>
+        <label for="tel-media-link"></label><input id="tel-media-link" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://web.telegram.org/a/progressive/document…">
+        <select id="tel-media-kind"><option value="video"></option><option value="audio"></option><option value="image"></option></select><button type="submit" data-action="link-download" disabled></button>
+        <p class="tel-link-error" role="alert" hidden></p>
+      </form>
       <div class="tel-history-setting"><label for="tel-history-search"></label><input id="tel-history-search" type="search"><button type="button" data-action="history-export"></button><p class="tel-history-status" role="status" hidden></p></div>
     </div>
     <div id="tel-task-list" class="tel-task-list"></div>`;
@@ -1703,6 +1718,26 @@
   const languageSelect = panel.querySelector("select");
   const settings = panel.querySelector("#tel-download-settings");
   const settingsToggle = panel.querySelector(".tel-settings-toggle");
+  const linkForm = panel.querySelector("#tel-link-download");
+  linkForm.hidden = !(location.hostname === "webz.telegram.org" || location.pathname.startsWith("/a/"));
+  linkForm.onsubmit = event => {
+    event.preventDefault();
+    if (linkForm.querySelector("button").disabled) return;
+    const error = linkForm.querySelector(".tel-link-error");
+    const url = linkForm.querySelector("input").value.trim();
+    const kind = linkForm.querySelector("select").value;
+    if (!getWebAMediaIdentity(url) || !["video", "audio", "image"].includes(kind)) {
+      error.textContent = t("errorMediaLink");
+      error.hidden = false;
+      return;
+    }
+    error.hidden = true;
+    setSettingsOpen(false);
+    historyOpen = false;
+    // Keep the original submit gesture for the native save picker. The button
+    // is enabled only after recovery, so a matching saved task already exists.
+    void downloadMedia(new URL(url, location.href).href, kind);
+  };
   const setSettingsOpen = (open) => {
     const returnFocus = !open && settings.contains(document.activeElement);
     settings.hidden = !open;
@@ -1773,6 +1808,11 @@
     panel.querySelector("#tel-history-search").placeholder = t("historySearch");
     panel.querySelector('[data-action="history-export"]').textContent = t("exportHistory");
     panel.querySelector(".tel-history-status").hidden = true;
+    linkForm.querySelector("label").textContent = t("mediaLink");
+    linkForm.querySelector("select").setAttribute("aria-label", t("mediaKind"));
+    linkForm.querySelectorAll("option").forEach(option => { option.textContent = t(option.value); });
+    linkForm.querySelector("button").textContent = t("downloadLink");
+    if (!linkForm.querySelector(".tel-link-error").hidden) linkForm.querySelector(".tel-link-error").textContent = t("errorMediaLink");
     languageSelect.querySelector('[value="auto"]').textContent = t("automatic");
     languageSelect.value = languagePreference;
     panel.querySelector(".tel-panel-toggle").textContent = t(panel.querySelector(".tel-task-list").hidden ? "show" : "hide");
@@ -1837,10 +1877,12 @@
     #tel-downloader-progress-bar-container .tel-panel-tools { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
     #tel-downloader-progress-bar-container .tel-language-setting { display: flex; align-items: center; gap: 8px; padding: 0 12px 10px; flex-shrink: 0; }
     #tel-downloader-progress-bar-container .tel-language-setting label { flex: 1; min-width: 0; color: var(--tel-muted); overflow-wrap: anywhere; }
-    #tel-downloader-progress-bar-container .tel-history-setting { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px 10px; }
+    #tel-downloader-progress-bar-container .tel-history-setting, #tel-downloader-progress-bar-container .tel-link-setting { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px 10px; }
     #tel-download-settings { flex-shrink: 0; max-height: 50vh; overflow-y: auto; }
-    #tel-downloader-progress-bar-container .tel-history-setting label, #tel-downloader-progress-bar-container .tel-history-status { width: 100%; overflow-wrap: anywhere; color: var(--tel-muted); }
-    #tel-downloader-progress-bar-container .tel-history-setting input { flex: 1; width: 100px; min-width: 0; min-height: 32px; padding: 4px; border: 1px solid var(--tel-line); border-radius: 6px; background: var(--tel-bg); color: var(--tel-fg); font: inherit; }
+    #tel-downloader-progress-bar-container .tel-history-setting label, #tel-downloader-progress-bar-container .tel-history-status, #tel-downloader-progress-bar-container .tel-link-setting label, #tel-downloader-progress-bar-container .tel-link-error { width: 100%; overflow-wrap: anywhere; color: var(--tel-muted); }
+    #tel-downloader-progress-bar-container .tel-history-setting input, #tel-downloader-progress-bar-container .tel-link-setting input { flex: 1; width: 100px; min-width: 0; min-height: 32px; padding: 4px; border: 1px solid var(--tel-line); border-radius: 6px; background: var(--tel-bg); color: var(--tel-fg); font: inherit; }
+    #tel-downloader-progress-bar-container .tel-link-setting input { flex-basis: 100%; }
+    #tel-downloader-progress-bar-container .tel-link-error { color: var(--tel-error); }
     #tel-downloader-progress-bar-container select { width: 150px; max-width: 55%; min-width: 0; min-height: 32px; font: inherit; color: var(--tel-fg); background: var(--tel-bg); border: 1px solid var(--tel-line); border-radius: 6px; padding: 4px; }
     #tel-downloader-progress-bar-container .tel-task-list { min-height: 0; overflow-y: auto; max-height: 440px; overscroll-behavior: contain; }
     #tel-downloader-progress-bar-container .tel-task { padding: 12px; border-top: 1px solid var(--tel-line); }
@@ -1873,6 +1915,7 @@
   document.body.appendChild(historyLauncher);
   refreshLanguage();
   const resumeTasksReady = restoreResumeTasks();
+  resumeTasksReady.then(() => { linkForm.querySelector("button").disabled = false; });
   void cleanOldExports();
 
   const isWebK = location.hostname === "webk.telegram.org" || location.pathname.startsWith("/k/");
